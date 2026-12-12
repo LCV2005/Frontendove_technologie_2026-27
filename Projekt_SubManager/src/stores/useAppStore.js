@@ -37,6 +37,21 @@ export const useAppStore = defineStore('app', () => {
       .reduce((sum, sub) => sum + Number(sub.price), 0)
   }
 
+  // Vráti zoznam aktívnych predplatných pre konkrétnu kartu
+  function getSubscriptionsByCard(cardId) {
+    return subscriptions.value.filter(
+      (sub) => sub.active && sub.cardId === cardId
+    )
+  }
+
+  // Vypočíta mesačný súčet pre konkrétnu kartu
+  function getCostByCard(cardId) {
+    return getSubscriptionsByCard(cardId).reduce(
+      (sum, sub) => sum + Number(sub.price),
+      0
+    )
+  }
+
   // 3. ACTIONS: funkcie na zmenu dát
   function addSubscription(newSub) {
     subscriptions.value.push({
@@ -70,5 +85,6 @@ export const useAppStore = defineStore('app', () => {
     removeSubscription,
     addCard,
     removeCard,
+    getSubscriptionsByCard,
   }
 })
