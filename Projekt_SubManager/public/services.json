@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Netflix",
+    "defaultPrice": 11.99,
+    "cancelUrl": "https://www.netflix.com/cancelplan"
+  },
+  {
+    "name": "Spotify",
+    "defaultPrice": 6.49,
+    "cancelUrl": "https://www.spotify.com/account/"
+  },
+  {
+    "name": "YouTube Premium",
+    "defaultPrice": 7.19,
+    "cancelUrl": "https://www.youtube.com/paid_memberships"
+  },
+  {
+    "name": "Disney+",
+    "defaultPrice": 9.99,
+    "cancelUrl": "https://www.disneyplus.com/account"
+  },
+  {
+    "name": "HBO Max",
+    "defaultPrice": 7.99,
+    "cancelUrl": "https://auth.max.com/subscription"
+  },
+  {
+    "name": "Apple Music",
+    "defaultPrice": 6.49,
+    "cancelUrl": "https://music.apple.com/account"
+  },
+  {
+    "name": "iCloud+",
+    "defaultPrice": 0.99,
+    "cancelUrl": "https://www.icloud.com/"
+  },
+  {
+    "name": "ChatGPT Plus",
+    "defaultPrice": 23.0,
+    "cancelUrl": "https://chatgpt.com/#settings/Subscription"
+  },
+  {
+    "name": "Xbox Game Pass",
+    "defaultPrice": 14.99,
+    "cancelUrl": "https://account.microsoft.com/services"
+  },
+  {
+    "name": "Amazon Prime Video",
+    "defaultPrice": 4.99,
+    "cancelUrl": "https://www.primevideo.com/settings/your-account"
+  }
+]

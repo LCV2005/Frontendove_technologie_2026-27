@@ -45,14 +45,3 @@ const store = useAppStore()
     </ul>
   </section>
 </template>
-
-<style scoped>
-.card-summary-item {
-  margin-bottom: 10px;
-}
-
-.empty-note {
-  color: #666;
-  font-style: italic;
-}
-</style>

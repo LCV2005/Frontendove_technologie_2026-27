@@ -44,6 +44,7 @@ header {
 nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 10px;
 }
@@ -68,12 +69,13 @@ nav a.router-link-active {
   color: #ffffff;
 }
 
-/* Hlavný obsah podstránok */
+/* Hlavný obsah podstránok na stred */
 main {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 24px;
+  text-align: center;
 }
 
 h1 {
@@ -86,6 +88,28 @@ h2 {
   margin-top: 24px;
   margin-bottom: 12px;
   font-size: 1.25rem;
+}
+
+/* Zoznamy vycentrované ako blok, text v odrážkach zarovnaný vľavo */
+main ul {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  padding-left: 22px;
+  text-align: left;
+}
+
+main ul ul {
+  margin: 6px 0 0;
+}
+
+/* Štatistické widgety na Dashboarde */
+main section > div:has(.stat-widget) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
 }
 
 /* Vstupné polia a tlačidlá */
@@ -127,6 +151,93 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* Dashboard – prehľad kariet a predplatných */
+.card-summary-item {
+  margin-bottom: 10px;
+}
+
+.empty-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Formuláre na podstránkach (Moje predplatné, Moje karty) */
+.sub-form,
+.card-form {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 0 auto 20px;
+  max-width: 420px;
+  background-color: var(--bg-subtle);
+  text-align: left;
+}
+
+.sub-form div,
+.card-form div {
+  margin-bottom: 10px;
+}
+
+.sub-form label,
+.card-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.sub-form input,
+.sub-form select,
+.card-form input,
+.card-form select {
+  padding: 6px 8px;
+}
+
+/* Stavové a chybové hlášky */
+.info-text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.error-text {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  margin: 6px 0 10px 0;
+}
+
+/* Zoznam kariet na podstránke Moje karty */
+.cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.card-item-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 280px;
+}
+
+.card-cost {
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+
+.delete-card-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* Menšie úpravy pre menšie obrazovky */
 @media (max-width: 600px) {
   main {
@@ -136,4 +247,37 @@ button:disabled {
   h1 {
     font-size: 1.45rem;
   }
+}
+
+/* Stĺpce predplatných rozdelené podľa karty */
+.subscriptions-columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.card-column {
+  flex: 1 1 280px;
+  max-width: 340px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card-column-title {
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1.05rem;
+}
+
+.card-column-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }

@@ -1,96 +1,89 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAppStore } from '../stores/useAppStore'
 import SubscriptionCard from '../components/SubscriptionCard.vue'
 import CustomModal from '../components/CustomModal.vue'
 
 const store = useAppStore()
 
-// Predpripravený zoznam 10 populárnych služieb (s odkazom na zrušenie a orientačnou cenou)
-const presetServices = [
-  {
-    name: 'Netflix',
-    defaultPrice: 11.99,
-    cancelUrl: 'https://www.netflix.com/cancelplan',
-  },
-  {
-    name: 'Spotify',
-    defaultPrice: 6.49,
-    cancelUrl: 'https://www.spotify.com/account/',
-  },
-  {
-    name: 'YouTube Premium',
-    defaultPrice: 7.19,
-    cancelUrl: 'https://www.youtube.com/paid_memberships',
-  },
-  {
-    name: 'Disney+',
-    defaultPrice: 9.99,
-    cancelUrl: 'https://www.disneyplus.com/account',
-  },
-  {
-    name: 'HBO Max',
-    defaultPrice: 7.99,
-    cancelUrl: 'https://auth.max.com/subscription',
-  },
-  {
-    name: 'Apple Music',
-    defaultPrice: 6.49,
-    cancelUrl: 'https://music.apple.com/account',
-  },
-  {
-    name: 'iCloud+',
-    defaultPrice: 0.99,
-    cancelUrl: 'https://www.icloud.com/',
-  },
-  {
-    name: 'ChatGPT Plus',
-    defaultPrice: 23.0,
-    cancelUrl: 'https://chatgpt.com/#settings/Subscription',
-  },
-  {
-    name: 'Xbox Game Pass',
-    defaultPrice: 14.99,
-    cancelUrl: 'https://account.microsoft.com/services',
-  },
-  {
-    name: 'Amazon Prime Video',
-    defaultPrice: 4.99,
-    cancelUrl: 'https://www.primevideo.com/settings/your-account',
-  },
-]
+// Zoznam služieb načítaný z externého súboru public/services.json
+const presetServices = ref([])
+const isLoadingServices = ref(true)
+const servicesError = ref('')
 
-// Vybraná služba zo zoznamu (alebo 'custom' pre vlastný názov)
-const selectedServiceName = ref(presetServices[0].name)
+// Premenné formulára
+const selectedServiceName = ref('custom')
 const customName = ref('')
-const price = ref(presetServices[0].defaultPrice)
+const price = ref('')
 const cardId = ref(store.cards[0]?.id ?? 1)
-const cancelUrl = ref(presetServices[0].cancelUrl)
+const cancelUrl = ref('')
 
-// Sledujeme zmenu vybranej služby a automaticky nastavíme URL (a orientačnú cenu)
-watch(selectedServiceName, (newVal) => {
-  if (newVal === 'custom') {
+// Stav pre modálne okno po návrate zo stránky zrušenia
+const isCancelModalOpen = ref(false)
+const pendingSubscription = ref(null)
+
+// Karty, ktoré majú aspoň jedno priradené predplatné (každá bude mať vlastný stĺpec)
+const cardsWithSubscriptions = computed(() => {
+  return store.cards.filter((card) =>
+    store.subscriptions.some((sub) => sub.cardId === card.id)
+  )
+})
+
+// Vráti všetky predplatné priradené ku konkrétnej karte
+function getSubscriptionsForCard(targetCardId) {
+  return store.subscriptions.filter((sub) => sub.cardId === targetCardId)
+}
+
+// Aplikuje predvolené údaje (cena a URL) pri zmene vybranej služby v <select>
+function handleServiceChange() {
+  if (selectedServiceName.value === 'custom') {
     customName.value = ''
     cancelUrl.value = ''
     price.value = ''
     return
   }
 
-  const matched = presetServices.find((item) => item.name === newVal)
+  const matched = presetServices.value.find(
+    (item) => item.name === selectedServiceName.value
+  )
+
   if (matched) {
-    cancelUrl.value = matched.cancelUrl
-    price.value = matched.defaultPrice
+    cancelUrl.value = matched.cancelUrl ?? ''
+    price.value = matched.defaultPrice ?? ''
+  }
+}
+
+// Načítanie dát z public/services.json pri pripojení komponentu do DOM-u
+onMounted(async () => {
+  try {
+    const response = await fetch('./services.json')
+    if (!response.ok) {
+      throw new Error(`HTTP chyba: ${response.status}`)
+    }
+
+    const data = await response.json()
+    presetServices.value = Array.isArray(data) ? data : []
+
+    if (presetServices.value.length > 0) {
+      selectedServiceName.value = presetServices.value[0].name
+      cancelUrl.value = presetServices.value[0].cancelUrl ?? ''
+      price.value = presetServices.value[0].defaultPrice ?? ''
+    }
+  } catch (err) {
+    servicesError.value =
+      'Nepodarilo sa načítať zoznam služieb zo súboru services.json.'
+    console.error(err)
+  } finally {
+    isLoadingServices.value = false
   }
 })
-
-// Stav pre modálne okno po návrate zo stránky zrušenia
-const isCancelModalOpen = ref(false)
-const pendingSubscription = ref(null)
 
 // Pomocná funkcia, ktorá podľa cardId nájde názov karty
 function getCardLabel(id) {
   const foundCard = store.cards.find((c) => c.id === id)
-  return foundCard ? `${foundCard.name} (•••• ${foundCard.last4})` : 'Neznáma karta'
+  return foundCard
+    ? `${foundCard.name} (•••• ${foundCard.last4})`
+    : 'Neznáma karta'
 }
 
 // Odoslanie formulára – pridá nové predplatné do Pinia store
@@ -111,7 +104,6 @@ function handleAddSubscription() {
     cancelUrl: cancelUrl.value.trim(),
   })
 
-  // Po pridaní necháme vybranú službu, ale cenu si môže používateľ kedykoľvek prepísať
   price.value = ''
 }
 
@@ -148,10 +140,21 @@ function closeCancelModal() {
     <form class="sub-form" @submit.prevent="handleAddSubscription">
       <h2>Pridať nové predplatné</h2>
 
+      <p v-if="isLoadingServices" class="info-text">
+        Načítavam zoznam služieb...
+      </p>
+      <p v-if="servicesError" class="error-text">
+        {{ servicesError }}
+      </p>
+
       <div>
         <label>
           Vyber službu:
-          <select v-model="selectedServiceName">
+          <select
+            v-model="selectedServiceName"
+            :disabled="isLoadingServices"
+            @change="handleServiceChange"
+          >
             <option
               v-for="service in presetServices"
               :key="service.name"
@@ -221,16 +224,28 @@ function closeCancelModal() {
       Zatiaľ nemáš žiadne predplatné.
     </p>
 
-    <div v-else>
-      <SubscriptionCard
-        v-for="sub in store.subscriptions"
-        :key="sub.id"
-        v-model:active="sub.active"
-        :subscription="sub"
-        :card-name="getCardLabel(sub.cardId)"
-        @cancel-click="handleOpenCancelFlow"
-        @delete-click="store.removeSubscription"
-      />
+    <div v-else class="subscriptions-columns">
+      <div
+        v-for="card in cardsWithSubscriptions"
+        :key="card.id"
+        class="card-column"
+      >
+        <h3 class="card-column-title">
+          {{ card.name }} (•••• {{ card.last4 }})
+        </h3>
+
+        <div class="card-column-list">
+          <SubscriptionCard
+            v-for="sub in getSubscriptionsForCard(card.id)"
+            :key="sub.id"
+            v-model:active="sub.active"
+            :subscription="sub"
+            :card-name="getCardLabel(sub.cardId)"
+            @cancel-click="handleOpenCancelFlow"
+            @delete-click="store.removeSubscription"
+          />
+        </div>
+      </div>
     </div>
 
     <CustomModal
@@ -247,30 +262,3 @@ function closeCancelModal() {
     </CustomModal>
   </section>
 </template>
-
-<style scoped>
-.sub-form {
-  border: 1px solid #d0d0d0;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 20px;
-  max-width: 420px;
-  background-color: #fafafa;
-}
-
-.sub-form div {
-  margin-bottom: 10px;
-}
-
-.sub-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-}
-
-.sub-form input,
-.sub-form select {
-  padding: 6px 8px;
-}
-</style>

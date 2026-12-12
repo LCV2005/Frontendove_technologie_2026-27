@@ -5,65 +5,128 @@ import CreditCard from '../components/CreditCard.vue'
 
 const store = useAppStore()
 
-// Premenné pre formulár novej karty (viažeme cez v-model)
 const name = ref('')
 const type = ref('Visa')
-const last4 = ref('')
+const cardNumber = ref('')
+const cvc = ref('')
 const expiry = ref('')
 const errorMessage = ref('')
 
-// Pomocná funkcia, ktorá zistí, či má karta priradené nejaké predplatné
-function hasAssignedSubscriptions(cardId) {
-  return store.subscriptions.some((sub) => sub.cardId === cardId)
+// Zistí, či má karta aspoň jedno aktívne predplatné
+function hasActiveSubscriptions(cardId) {
+  return store.subscriptions.some(
+    (sub) => sub.cardId === cardId && Boolean(sub.active)
+  )
 }
 
-// Odoslanie formulára – pridá novú kartu do Pinia store
+// Zablokuje písanie znakov, ktoré nie sú číslicou (okrem ovládacích klávesov a skratiek Ctrl/Cmd)
+function handleNumericKeydown(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+
+  const allowedKeys = [
+    'Backspace',
+    'Delete',
+    'Tab',
+    'Enter',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+    'Home',
+    'End',
+  ]
+
+  if (allowedKeys.includes(event.key)) {
+    return
+  }
+
+  if (!/^\d$/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+// Povoliť len číslice (max. 16) a pri písaní ich rozdeliť po 4 pre ľahšie čítanie
+function handleCardNumberInput(event) {
+  const digits = event.target.value.replace(/\D/g, '').slice(0, 16)
+  const groups = digits.match(/.{1,4}/g)
+  cardNumber.value = groups ? groups.join(' ') : ''
+}
+
+// Povoliť len 3 číslice pre CVC kód
+function handleCvcInput(event) {
+  cvc.value = event.target.value.replace(/\D/g, '').slice(0, 3)
+}
+
+// Automaticky vložiť "/" po 2 čísliciach mesiaca (napr. 09 -> 09/ -> 09/28)
+function handleExpiryInput(event) {
+  const digits = event.target.value.replace(/\D/g, '').slice(0, 4)
+
+  if (digits.length <= 2) {
+    expiry.value = digits
+  } else {
+    expiry.value = `${digits.slice(0, 2)}/${digits.slice(2)}`
+  }
+}
+
 function handleAddCard() {
   errorMessage.value = ''
 
-  const cleanLast4 = last4.value.replace(/\D/g, '').slice(0, 4)
-  const cleanName = name.value.trim()
-  const cleanExpiry = expiry.value.trim()
+  const trimmedName = name.value.trim()
+  const cleanDigits = cardNumber.value.replace(/\D/g, '')
+  const cleanCvc = cvc.value.replace(/\D/g, '')
+  const trimmedExpiry = expiry.value.trim()
 
-  if (!cleanName) {
+  if (!trimmedName) {
     errorMessage.value = 'Zadaj názov karty.'
     return
   }
 
-  if (cleanLast4.length !== 4) {
-    errorMessage.value = 'Zadaj presne 4 posledné číslice karty.'
+  // Vyžadujeme aspoň 4 číslice (typicky celé 16-miestne číslo karty)
+  if (cleanDigits.length < 4) {
+    errorMessage.value = 'Zadaj číslo karty (aspoň 4 číslice).'
     return
   }
 
-  if (!cleanExpiry) {
-    errorMessage.value = 'Zadaj platnosť karty (napr. 10/29).'
+  if (!/^\d{3}$/.test(cleanCvc)) {
+    errorMessage.value = 'Zadaj 3-miestny CVC kód.'
     return
   }
+
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(trimmedExpiry)) {
+    errorMessage.value = 'Platnosť zadaj vo formáte MM/RR (napr. 08/28).'
+    return
+  }
+
+  const lastFour = cleanDigits.slice(-4)
 
   store.addCard({
-    name: cleanName,
+    name: trimmedName,
     type: type.value,
-    last4: cleanLast4,
-    expiry: cleanExpiry,
+    last4: lastFour,
+    expiry: trimmedExpiry,
   })
 
-  // Vyčistenie formulára po pridaní
   name.value = ''
-  type.value = 'Visa'
-  last4.value = ''
+  cardNumber.value = ''
+  cvc.value = ''
   expiry.value = ''
 }
 
-// Bezpečné zmazanie karty, ak na nej nie sú naviazané predplatné
-function handleRemoveCard(cardId) {
-  if (hasAssignedSubscriptions(cardId)) {
+function handleDeleteCard(cardId) {
+  if (hasActiveSubscriptions(cardId)) {
     errorMessage.value =
-      'Túto kartu nie je možné zmazať, pretože má priradené predplatné.'
+      'Kartu nie je možné zmazať, kým má aktívne predplatné.'
     return
   }
 
-  errorMessage.value = ''
-  store.removeCard(cardId)
+  const result = store.removeCard(cardId)
+  if (!result.ok) {
+    errorMessage.value = result.message
+  } else {
+    errorMessage.value = ''
+  }
 }
 </script>
 
@@ -98,14 +161,32 @@ function handleRemoveCard(cardId) {
 
       <div>
         <label>
-          Posledné 4 číslice:
+          Číslo karty:
           <input
-            v-model="last4"
+            :value="cardNumber"
             type="text"
             inputmode="numeric"
-            maxlength="4"
-            placeholder="1234"
+            maxlength="19"
+            placeholder="1234 5678 9012 3456"
             required
+            @keydown="handleNumericKeydown"
+            @input="handleCardNumberInput"
+          />
+        </label>
+      </div>
+
+      <div>
+        <label>
+          CVC:
+          <input
+            :value="cvc"
+            type="text"
+            inputmode="numeric"
+            maxlength="3"
+            placeholder="123"
+            required
+            @keydown="handleNumericKeydown"
+            @input="handleCvcInput"
           />
         </label>
       </div>
@@ -114,23 +195,32 @@ function handleRemoveCard(cardId) {
         <label>
           Platnosť (MM/RR):
           <input
-            v-model="expiry"
+            :value="expiry"
             type="text"
+            inputmode="numeric"
             maxlength="5"
-            placeholder="10/29"
+            placeholder="09/28"
             required
+            @keydown="handleNumericKeydown"
+            @input="handleExpiryInput"
           />
         </label>
       </div>
 
-      <p v-if="errorMessage" class="error-text">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="error-text">
+        {{ errorMessage }}
+      </p>
 
       <button type="submit">Pridať kartu</button>
     </form>
 
     <h2>Zoznam mojich kariet</h2>
 
-    <div class="cards-grid">
+    <p v-if="store.cards.length === 0">
+      Zatiaľ nemáš pridanú žiadnu kartu.
+    </p>
+
+    <div v-else class="cards-grid">
       <div
         v-for="card in store.cards"
         :key="card.id"
@@ -152,8 +242,13 @@ function handleRemoveCard(cardId) {
           <button
             type="button"
             class="delete-card-btn"
-            :disabled="hasAssignedSubscriptions(card.id)"
-            @click="handleRemoveCard(card.id)"
+            :disabled="hasActiveSubscriptions(card.id)"
+            :title="
+              hasActiveSubscriptions(card.id)
+                ? 'Najprv zruš alebo zmaž aktívne predplatné na tejto karte'
+                : 'Zmazať kartu'
+            "
+            @click="handleDeleteCard(card.id)"
           >
             Zmazať kartu
           </button>
@@ -162,66 +257,3 @@ function handleRemoveCard(cardId) {
     </div>
   </section>
 </template>
-
-<style scoped>
-.card-form {
-  border: 1px solid #d0d0d0;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 20px;
-  max-width: 420px;
-  background-color: #fafafa;
-}
-
-.card-form div {
-  margin-bottom: 10px;
-}
-
-.card-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-}
-
-.card-form input,
-.card-form select {
-  padding: 6px 8px;
-}
-
-.error-text {
-  color: #b91c1c;
-  font-size: 0.9rem;
-  margin: 6px 0 10px 0;
-}
-
-.cards-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-}
-
-.card-item-wrapper {
-  display: flex;
-  flex-direction: column;
-}
-
-.card-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  width: 280px;
-}
-
-.card-cost {
-  white-space: nowrap;
-  font-size: 0.92rem;
-}
-
-.delete-card-btn {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-</style>
