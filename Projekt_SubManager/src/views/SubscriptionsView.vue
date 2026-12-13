@@ -53,7 +53,7 @@ function handleServiceChange() {
   }
 }
 
-// Načítanie dát z public/services.json pri pripojení komponentu do DOM-u
+// Načítanie dát z services.json
 onMounted(async () => {
   try {
     const response = await fetch('./services.json')
@@ -86,7 +86,7 @@ function getCardLabel(id) {
     : 'Neznáma karta'
 }
 
-// Odoslanie formulára – pridá nové predplatné do Pinia store
+// Odoslanie formulára pre pinia store
 function handleAddSubscription() {
   const finalName =
     selectedServiceName.value === 'custom'

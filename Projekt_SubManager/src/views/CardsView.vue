@@ -12,14 +12,13 @@ const cvc = ref('')
 const expiry = ref('')
 const errorMessage = ref('')
 
-// Zistí, či má karta aspoň jedno aktívne predplatné
+// Zistí či karta má aktívne predplatné
 function hasActiveSubscriptions(cardId) {
   return store.subscriptions.some(
     (sub) => sub.cardId === cardId && Boolean(sub.active)
   )
 }
 
-// Zablokuje písanie znakov, ktoré nie sú číslicou (okrem ovládacích klávesov a skratiek Ctrl/Cmd)
 function handleNumericKeydown(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) {
     return
@@ -95,7 +94,7 @@ function handleAddCard() {
   }
 
   if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(trimmedExpiry)) {
-    errorMessage.value = 'Platnosť zadaj vo formáte MM/RR (napr. 08/28).'
+    errorMessage.value = 'Platnosť zadaj vo formáte MM/RR (napr. 12/24).'
     return
   }
 
