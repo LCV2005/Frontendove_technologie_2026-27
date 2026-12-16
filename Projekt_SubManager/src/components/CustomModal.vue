@@ -29,33 +29,3 @@ const emit = defineEmits(['confirm', 'cancel'])
     </div>
   </div>
 </template>
-
-<style scoped>
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal-box {
-  background-color: #ffffff;
-  color: #111111;
-  padding: 20px;
-  border-radius: 10px;
-  min-width: 300px;
-  max-width: 450px;
-}
-
-.modal-body {
-  margin: 12px 0 20px 0;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>

@@ -281,3 +281,149 @@ button:disabled {
   align-items: center;
   gap: 14px;
 }
+
+.credit-card {
+  width: 280px;
+  border-radius: 12px;
+  padding: 16px;
+  color: #ffffff;
+  display: inline-block;
+  margin-right: 12px;
+  margin-bottom: 12px;
+}
+
+.card-visa {
+  background-color: #1a3b8b;
+}
+
+.card-mc {
+  background-color: #7c2d12;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin-bottom: 24px;
+}
+
+.card-number {
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.card-bottom {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-box {
+  background-color: #ffffff;
+  color: #111111;
+  padding: 20px;
+  border-radius: 10px;
+  min-width: 300px;
+  max-width: 450px;
+}
+
+.modal-body {
+  margin: 12px 0 20px 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.stat-widget {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: inline-block;
+  margin-right: 12px;
+  margin-bottom: 12px;
+  background-color: #f9f9f9;
+}
+
+.stat-title {
+  margin: 0 0 4px 0;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.stat-value {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.badge-active {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.badge-inactive {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.sub-card {
+  border: 1px solid #d0d0d0;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  max-width: 360px;
+  background-color: #ffffff;
+}
+
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sub-header h3 {
+  margin: 0;
+}
+
+.sub-price {
+  margin: 8px 0;
+  font-size: 1.1rem;
+}
+
+.sub-card-info {
+  margin: 4px 0 10px 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.sub-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.sub-actions {
+  display: flex;
+  gap: 8px;
+}
