@@ -6,35 +6,29 @@ import CustomModal from '../components/CustomModal.vue'
 
 const store = useAppStore()
 
-// Zoznam služieb načítaný z externého súboru public/services.json
 const presetServices = ref([])
 const isLoadingServices = ref(true)
 const servicesError = ref('')
 
-// Premenné formulára
 const selectedServiceName = ref('custom')
 const customName = ref('')
 const price = ref('')
 const cardId = ref(store.cards[0]?.id ?? 1)
 const cancelUrl = ref('')
 
-// Stav pre modálne okno po návrate zo stránky zrušenia
 const isCancelModalOpen = ref(false)
 const pendingSubscription = ref(null)
 
-// Karty, ktoré majú aspoň jedno priradené predplatné (každá bude mať vlastný stĺpec)
 const cardsWithSubscriptions = computed(() => {
   return store.cards.filter((card) =>
     store.subscriptions.some((sub) => sub.cardId === card.id)
   )
 })
 
-// Vráti všetky predplatné priradené ku konkrétnej karte
 function getSubscriptionsForCard(targetCardId) {
   return store.subscriptions.filter((sub) => sub.cardId === targetCardId)
 }
 
-// Aplikuje predvolené údaje (cena a URL) pri zmene vybranej služby v <select>
 function handleServiceChange() {
   if (selectedServiceName.value === 'custom') {
     customName.value = ''
@@ -53,7 +47,6 @@ function handleServiceChange() {
   }
 }
 
-// Načítanie dát z services.json
 onMounted(async () => {
   try {
     const response = await fetch('./services.json')
@@ -78,7 +71,6 @@ onMounted(async () => {
   }
 })
 
-// Pomocná funkcia, ktorá podľa cardId nájde názov karty
 function getCardLabel(id) {
   const foundCard = store.cards.find((c) => c.id === id)
   return foundCard
@@ -86,7 +78,6 @@ function getCardLabel(id) {
     : 'Neznáma karta'
 }
 
-// Odoslanie formulára pre pinia store
 function handleAddSubscription() {
   const finalName =
     selectedServiceName.value === 'custom'
@@ -107,7 +98,6 @@ function handleAddSubscription() {
   price.value = ''
 }
 
-// Kliknutie na "Zrušiť predplatné" v komponente SubscriptionCard
 function handleOpenCancelFlow(sub) {
   pendingSubscription.value = sub
 
@@ -118,7 +108,6 @@ function handleOpenCancelFlow(sub) {
   isCancelModalOpen.value = true
 }
 
-// Potvrdenie v modálnom okne – označí službu ako zrušenú (active = false)
 function confirmSubscriptionCanceled() {
   if (pendingSubscription.value) {
     pendingSubscription.value.active = false
@@ -126,7 +115,6 @@ function confirmSubscriptionCanceled() {
   closeCancelModal()
 }
 
-// Zatvorenie modálneho okna bez zmeny stavu
 function closeCancelModal() {
   isCancelModalOpen.value = false
   pendingSubscription.value = null

@@ -14,7 +14,6 @@ defineProps({
 
 const emit = defineEmits(['cancel-click', 'delete-click'])
 
-// Pomocou defineModel (Vue 3.4+) vieme priamo prepojiť stav aktívnosti cez v-model
 const isActive = defineModel('active', { type: Boolean, default: true })
 </script>
 

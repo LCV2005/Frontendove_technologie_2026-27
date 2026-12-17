@@ -12,7 +12,6 @@ const cvc = ref('')
 const expiry = ref('')
 const errorMessage = ref('')
 
-// Zistí či karta má aktívne predplatné
 function hasActiveSubscriptions(cardId) {
   return store.subscriptions.some(
     (sub) => sub.cardId === cardId && Boolean(sub.active)
@@ -46,19 +45,16 @@ function handleNumericKeydown(event) {
   }
 }
 
-// Povoliť len číslice (max. 16) a pri písaní ich rozdeliť po 4 pre ľahšie čítanie
 function handleCardNumberInput(event) {
   const digits = event.target.value.replace(/\D/g, '').slice(0, 16)
   const groups = digits.match(/.{1,4}/g)
   cardNumber.value = groups ? groups.join(' ') : ''
 }
 
-// Povoliť len 3 číslice pre CVC kód
 function handleCvcInput(event) {
   cvc.value = event.target.value.replace(/\D/g, '').slice(0, 3)
 }
 
-// Automaticky vložiť "/" po 2 čísliciach mesiaca (napr. 09 -> 09/ -> 09/28)
 function handleExpiryInput(event) {
   const digits = event.target.value.replace(/\D/g, '').slice(0, 4)
 
@@ -82,7 +78,6 @@ function handleAddCard() {
     return
   }
 
-  // Vyžadujeme aspoň 4 číslice (typicky celé 16-miestne číslo karty)
   if (cleanDigits.length < 4) {
     errorMessage.value = 'Zadaj číslo karty (aspoň 4 číslice).'
     return
